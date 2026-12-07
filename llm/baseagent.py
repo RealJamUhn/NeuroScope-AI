@@ -3,9 +3,9 @@ import os
 
 class BaseClaudeAgent:
     
-    def def __init__(self, api_key=None, model=None):
+    def __init__(self, api_key=None, model=None):
         
-        self.model = model
+        self.model = model or os.environ.get("NEUROSCOPE_MODEL", "claude-sonnet-5-5")
         self.client = Anthropic(api_key=api_key)
 
     def call(self, content, images = None):
