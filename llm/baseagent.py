@@ -3,7 +3,7 @@ import os
 
 class BaseClaudeAgent:
     
-    def __init__(self, api_key="api_key", model="claude-4-opus-20250514"):
+    def def __init__(self, api_key=None, model=None):
         
         self.model = model
         self.client = Anthropic(api_key=api_key)
@@ -17,7 +17,7 @@ class BaseClaudeAgent:
         
         response = self.client.messages.create(
             model=self.model,
-            max_tokens=1024,
+            max_tokens=2048,
             messages=[{"role": "user", "content": content_block}]
         )
         return response.content[0].text.strip()
