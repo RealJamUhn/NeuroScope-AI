@@ -1,5 +1,4 @@
 from llm.baseagent import BaseClaudeAgent
-from utils.audio_utils import extract_audio, get_timestamped_transcript, transcript_structure
 
 class AudioAgent(BaseClaudeAgent):
 
@@ -47,15 +46,4 @@ class AudioAgent(BaseClaudeAgent):
                 Notes:
                     If behaviors are displayed that are not specified in the format above, address each of them under the "Additional Mentions" line."""
         
-        message_content = [{"type": "text", "text": prompt}]
-
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1024,
-            messages=[{
-                "role": "user",
-                "content": message_content
-            }]
-        )
-
-        return response.content[0].text
+        return self.call(prompt)
