@@ -2,7 +2,7 @@ pillow
 streamlit
 anthropic
 faster-whisper
-moviepy
+moviepy>=2
 opencv-python
 numpy
-mcp
+mcp<2
