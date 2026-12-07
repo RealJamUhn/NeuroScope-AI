@@ -1,3 +1,4 @@
+import tempfile, shutil
 from llm.baseagent import BaseClaudeAgent
 from utils.image_utils import get_encoded_frames, extract_frames
 
@@ -5,9 +6,14 @@ class VisionAgent(BaseClaudeAgent):
     
     def analyze(self, video_path):
         
-        output_path = "C:\\Users\\1094828\\SCSP Hackathon\\frames"
-        raw_images = extract_frames(video_path, output_path)
-        images = get_encoded_frames(output_path)
+        output_path = tempfile.mkdtemp()
+        try:
+            extract_frames(video_path, output_path)
+            images = get_encoded_frames(output_path)
+        finally:
+            shutil.rmtree(output_path, ignore_errors=True)
+        if not images:
+            raise ValueError("No frames could be extracted from the video.")
 
         prompt = f"""You are a clinical analysis agent that evaluates given frames sampled from a video of a patient conversating to identify unusual behaviors. 
         
@@ -46,15 +52,6 @@ class VisionAgent(BaseClaudeAgent):
                 Notes:
                     If behaviors are displayed that are not specified in the format above, address each of them under the "Additional Mentions" line."""
 
-        message_content = [{"type": "text", "text": prompt}] + images
-
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1024,
-            messages=[{
-                "role": "user",
-                "content": message_content
-            }]
-        )
+        return self.call(prompt, images)
 
         return response.content[0].text
