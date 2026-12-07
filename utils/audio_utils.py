@@ -1,17 +1,29 @@
+import os
 from faster_whisper import WhisperModel
 from moviepy import VideoFileClip
 import tempfile
 
 def extract_audio(video_path):
 
-    output_path = tempfile.mktemp(suffix=".wav")
+    fd, output_path = tempfile.mkstemp(suffix=".wav"); os.close(fd)
     clip = VideoFileClip(video_path)
-    clip.audio.write_audiofile(output_path, codec='pcm_s16le')
+    if clip.audio is None:
+        clip.close()
+        return None
+    clip.audio.write_audiofile(output_path, codec="pcm_s16le", logger=None)
+    clip.close()
     return output_path
+
+_model = None
+def _get_model(size):
+    global _model
+    if _model is None:
+        _model = WhisperModel(size, device="cpu", compute_type="int8")
+    return _model
 
 def get_timestamped_transcript(audio_path, model_size="base"):
 
-    model = WhisperModel(model_size, device="cpu", compute_type="int8")
+    model = _get_model(model_size)
     segments, _ = model.transcribe(audio_path, vad_filter=True, vad_parameters={"threshold": 0.5})
 
     return [
@@ -33,6 +45,9 @@ def transcript_structure(segments):
         answer = segments[i+1]
         delay = round(answer['start'] - question['end'], 2)
 
-        full_text +=f"{question['text']}. {delay} seconds. {answer['text']}."
+        full_text += f"{question['text']} [{delay}s pause] {answer['text']} "
 
+    if len(segments) % 2 == 1:
+        full_text += segments[-1]["text"]
+    
     return full_text.strip()
