@@ -1,9 +1,3 @@
-from anthropic import Anthropic
-import streamlit as st
-import cv2
-from PIL import Image
-import base64
-import os
 from llm.baseagent import BaseClaudeAgent
 
 class HistoryAgent(BaseClaudeAgent):
@@ -63,13 +57,4 @@ class HistoryAgent(BaseClaudeAgent):
         
         message_content = [{"type": "text", "text": prompt}]
 
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1024,
-            messages=[{
-                "role": "user",
-                "content": message_content
-            }]
-        )
-
-        return response.content[0].text
+        return self.call(prompt)
