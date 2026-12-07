@@ -1,67 +1,31 @@
-# 🧠 NeuroScope AI: MultiModal Autism Diagnostic Assistant
-This is a repository for all the code used in my SCSP Hackathon submission.
+# NeuroScope AI
 
-**NeuroScope AI** is an intelligent diagnostic assistant that evaluates Autism Spectrum Disorder (ASD) using a multi-modal, clinically grounded approach. Powered by **Claude 4 Opus**, the system integrates four specialized agents to analyze a patient's:
+A prototype that takes a patient's age, written history, and a short video, and asks Claude to write a report on how the observations compare with DSM-5 criteria for autism spectrum disorder. I built it alone for the SCSP AI+ Hackathon.
 
-- 🩺 **Medical and developmental history**
-- 👁️ **Visual behavior from video**
-- 🔊 **Speech and audio characteristics**
-- 🕓 **Age-specific context**
+**Status: unvalidated prototype. It has not been tested against clinical data and must not be used for diagnosis.**
 
-These agents collaborate under a unified **DiagnosisAgent**, which synthesizes their outputs and compares them against structured DSM-5 criteria. This comparison is facilitated by a custom-built **Model Context Protocol (MCP) server**, which exposes the DSM-5 as a structured, queryable diagnostic knowledge base.
+## How it works
 
----
+1. `HistoryAgent` reads the written history.
+2. `VisionAgent` samples a frame every 3 seconds (up to 10) from the video and describes the behaviors it sees.
+3. `AudioAgent` reads a Whisper transcript of the video's audio, including the pause before each reply.
+4. `DiagnosisAgent` combines the three reports with the patient's age and a dictionary of DSM-5 criteria (`utils/DSM5MCP.py`) and writes the final report.
 
-## 🔍 Key Features
+All four agents call Claude through `llm/baseagent.py`. The interface is Streamlit (`main.py`).
 
-- 🤖 **Claude 4 Opus–powered agents** for behavioral, audio, visual, and history analysis
-- 📼 **Video frame analysis** to detect physical behavioral indicators
-- 🎙️ **Audio transcription with delay tracking** between questions and responses
-- 📊 **Structured DSM-5 reference via MCP** tools and criteria matching
-- 🧠 **Evidence-based diagnosis** with confidence score and comorbidity assessment
-- ⚡ **Fast, scalable, and explainable** alternative to traditional ASD evaluations
+## Limitations
 
----
+- No validation or accuracy testing.
+- The transcript step assumes the speakers alternate (question, answer), since there is no speaker detection.
+- Only 10 frames are analyzed per video.
+- `utils/DSM5MCP.py` also contains an MCP server class that is not connected to the app. The criteria are inserted directly into the prompt.
 
-## 🎯 Project Goal
+## Setup
 
-NeuroScope AI aims to reduce diagnostic ambiguity, enhance early detection, and provide clinicians with a fast, accessible, and affordable tool for autism screening. By automating key aspects of the diagnostic process while retaining clinical rigor, the system is designed to improve healthcare equity and empower data-driven decision-making in developmental mental health.
+    git clone https://github.com/RealJamUhn/NeuroScope-AI.git
+    cd NeuroScope-AI
+    pip install -r requirements.txt
+    export ANTHROPIC_API_KEY=your-key
+    streamlit run main.py
 
----
-
-### 🔧 Prerequisites
-
-- Python 3.11
-- An [Anthropic Claude API key](https://docs.anthropic.com/claude/docs/api-reference)
-- A modern browser (for Streamlit UI)
-- Recommended: Virtual environment
-
-## 🚀 Setup
-
-### 1. Clone the Repo
-In your computer terminal type the following:
-```bash
-git clone https://github.com/yourusername/NeuroScopeAI.git
-cd NeuroScopeAI
-```
-### 2. Create a Virtual Environment (Optional)
-In your IDE terminal type the following:
-```bash
-python -m venv env
-source env/bin/activate  # or .\env\Scripts\activate on Windows
-```
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-### 4. Add Your Anthropic Key
-Create a .env file or set this in a .py file
-```bash
-import os
-os.environ["ANTHROPIC_API_KEY"] = "your-key-here"
-```
-### 5. Run The Streamlit App
-In your IDE terminal:
-```bash
-streamlit run main.py
-```
+The model defaults to `claude-sonnet-5-5`. Set `NEUROSCOPE_MODEL` to use a different one.
