@@ -29,3 +29,5 @@ All four agents call Claude through `llm/baseagent.py`. The interface is Streaml
     streamlit run main.py
 
 The model defaults to `claude-sonnet-5-5`. Set `NEUROSCOPE_MODEL` to use a different one.
+
+The MIT license covers the code only, not DemoMedia or the DSM-5 criteria data.
