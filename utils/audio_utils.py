@@ -45,7 +45,7 @@ def transcript_structure(segments):
         answer = segments[i+1]
         delay = round(answer['start'] - question['end'], 2)
 
-        full_text += f"{question['text']} [{delay}s pause] {answer['text']} "
+        full_text += f"{question['text']}. {delay} seconds. {answer['text']}. "
 
     if len(segments) % 2 == 1:
         full_text += segments[-1]["text"]
