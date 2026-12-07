@@ -5,8 +5,9 @@ import cv2
 def extract_frames(video_path, output_folder, frame_interval_sec=3):
     
     cap = cv2.VideoCapture(video_path)
+    os.makedirs(output_folder, exist_ok=True)
     fps = cap.get(cv2.CAP_PROP_FPS)
-    interval = int(fps * frame_interval_sec)
+    interval = max(1, int(fps * frame_interval_sec)) if fps and fps > 0 else 1
 
     frame_count = 0
     saved = 0
