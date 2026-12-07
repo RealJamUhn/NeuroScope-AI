@@ -1,5 +1,4 @@
 from llm.baseagent import BaseClaudeAgent
-from utils.DSM5MCP import DSM5MCPServer
 
 class DiagnosisAgent(BaseClaudeAgent):
 
@@ -39,15 +38,4 @@ class DiagnosisAgent(BaseClaudeAgent):
                     
                     ..."""
         
-        message_content = [{"type": "text", "text": prompt}]
-
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1024,
-            messages=[{
-                "role": "user",
-                "content": message_content
-            }]
-        )
-
-        return response.content[0].text
+        return self.call(prompt)
